@@ -1,0 +1,26 @@
+name: Build game
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: npm run build
+      - name: Package source project
+        run: zip -r PROJECT_ZERO_LAST_SIGNAL-source.zip . -x "node_modules/*" ".git/*" "dist/*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PROJECT_ZERO_LAST_SIGNAL-build
+          path: |
+            dist/
+            PROJECT_ZERO_LAST_SIGNAL-source.zip
